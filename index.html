@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>课坑速查 · 问课坑，不踩坑</title>
+<meta name="description" content="课坑速查 —— 校园办事指南与课业答疑 AI 助手。把散在学长脑中和文件堆里的经验，变成 7×24 小时的答案。" />
+<style>
+  :root {
+    --brand: #1e9e5a;
+    --brand-2: #167244;
+    --brand-soft: #e6f6ee;
+    --accent: #0f9b8e;
+    --accent-soft: #e3f6f3;
+    --warn: #c2410c;
+    --warn-soft: #fdf0e7;
+    --ok: #15803d;
+    --ok-soft: #e8f6ed;
+    --purple: #6d3ff0;
+    --purple-soft: #f0ebff;
+    --ink: #141821;
+    --ink-2: #3d4655;
+    --ink-3: #6b7688;
+    --line: #e5e9f0;
+    --bg: #f6f8fc;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #dce9e2 0%, #eef1f6 45%, #e2eee8 100%);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* ============ 手机壳 ============ */
+  #phone {
+    width: 100%; max-width: 414px; height: 100vh; max-height: 880px;
+    background: var(--bg);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  @media (min-width: 480px) {
+    #phone {
+      border-radius: 36px;
+      box-shadow: 0 30px 80px rgba(20,24,33,.25), 0 0 0 10px #1b1e26, 0 0 0 12px #3a3f4b;
+      height: 92vh;
+    }
+  }
+  .view { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .view.active { display: flex; }
+  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* ============ 通用 ============ */
+  .card { background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 999px; line-height: 1.8; white-space: nowrap; }
+  .tag-brand { background: var(--brand-soft); color: var(--brand-2); }
+  .tag-teal { background: var(--accent-soft); color: #0b6f66; }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-ok { background: var(--ok-soft); color: var(--ok); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); }
+  .tag-grey { background: #eef2f9; color: var(--ink-3); }
+  .sec-title { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 9px; }
+  .sec-title .t { font-size: 16px; font-weight: 700; }
+  .sec-title .t::before { content: ""; display: inline-block; width: 3px; height: 13px; border-radius: 2px; background: var(--accent); margin-right: 8px; vertical-align: -1px; }
+  .sec-title .more { font-size: 12px; color: var(--ink-3); }
+  .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ellipsis-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .flex1 { flex: 1; min-width: 0; }
+  .tap { cursor: pointer; transition: opacity .12s; }
+  .tap:active { opacity: .7; }
+
+  /* ============ 导航栏 ============ */
+  .navbar { background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .navbar .back { font-size: 22px; color: var(--ink); width: 26px; cursor: pointer; }
+  .navbar .nav-title-wrap { flex: 1; }
+  .navbar .nav-t { font-size: 16px; font-weight: 700; display: block; line-height: 1.3; }
+  .navbar .nav-s { font-size: 11px; color: var(--ink-3); display: block; }
+  .navbar .nav-act { font-size: 12px; color: var(--brand-2); background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+
+  /* ============ Splash ============ */
+  #v-splash { background: linear-gradient(160deg, #167244, #1e9e5a); align-items: center; justify-content: center; }
+  .splash-logo { width: 84px; height: 84px; border-radius: 24px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: #fff; animation: pop .6s cubic-bezier(.2,1.4,.4,1); }
+  .splash-name { color: #fff; font-size: 24px; font-weight: 800; margin-top: 18px; letter-spacing: 2px; animation: fadeUp .5s .15s both; }
+  .splash-slogan { color: rgba(255,255,255,.85); font-size: 13px; margin-top: 8px; animation: fadeUp .5s .3s both; }
+  .splash-foot { position: absolute; bottom: 34px; color: rgba(255,255,255,.55); font-size: 11px; animation: fadeUp .5s .5s both; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* ============ 首页 ============ */
+  .hero { background: linear-gradient(150deg, var(--brand-2), var(--brand)); color: #fff; padding: 16px 16px 22px; position: relative; overflow: hidden; }
+  .hero .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-logo { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+  .brand-name { font-size: 15px; font-weight: 700; }
+  .hero-title { font-size: 24px; font-weight: 800; margin-top: 16px; letter-spacing: 1px; }
+  .hero-sub { font-size: 12px; opacity: .85; margin-top: 5px; }
+  .search-box { background: #fff; border-radius: 999px; display: flex; align-items: center; padding: 4px 4px 4px 14px; margin-top: 14px; box-shadow: 0 6px 18px rgba(10,50,30,.18); position: relative; z-index: 2; }
+  .search-box input { flex: 1; border: none; outline: none; font-size: 13px; color: var(--ink); background: transparent; min-width: 0; }
+  .search-box input::placeholder { color: #a5aebf; }
+  .search-btn { background: var(--brand); color: #fff; font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+  .hero-deco { position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .deco-1 { width: 180px; height: 180px; right: -60px; top: -50px; }
+  .deco-2 { width: 100px; height: 100px; left: -30px; bottom: -40px; }
+
+  .notice-bar { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px 2px; }
+  .notice-bar::-webkit-scrollbar { display: none; }
+  .notice-item { display: flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 11px; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .notice-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .notice-warn .notice-dot { background: var(--warn); }
+  .notice-brand .notice-dot { background: var(--brand); }
+  .notice-teal .notice-dot { background: var(--accent); }
+  .notice-days { color: var(--ink-3); font-size: 10px; }
+
+  .engines { display: flex; gap: 10px; padding: 10px 16px 0; }
+  .engine { flex: 1; border-radius: 16px; padding: 13px; color: #fff; position: relative; overflow: hidden; cursor: pointer; min-height: 104px; }
+  .engine-a { background: linear-gradient(140deg, #167244, #1e9e5a); }
+  .engine-b { background: linear-gradient(140deg, #0b6f66, #0f9b8e); }
+  .engine-tag { font-size: 10px; background: rgba(255,255,255,.2); display: inline-block; padding: 1px 8px; border-radius: 999px; }
+  .engine-name { font-size: 16px; font-weight: 800; margin-top: 8px; }
+  .engine-desc { font-size: 10.5px; opacity: .85; margin-top: 3px; }
+  .engine-foot { display: flex; justify-content: space-between; font-size: 10.5px; opacity: .8; margin-top: 10px; }
+  .engine-bg { position: absolute; right: -8px; bottom: -14px; font-size: 58px; opacity: .18; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px; }
+  .cat-item { background: var(--card); border-radius: 14px; padding: 12px 8px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .cat-ico { font-size: 22px; }
+  .cat-name { font-size: 12.5px; font-weight: 700; margin-top: 5px; }
+  .cat-desc { font-size: 9.5px; color: var(--ink-3); margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .hot-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+  .hot-item { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 12px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .hot-rank { width: 22px; height: 22px; border-radius: 7px; background: #eef2f9; color: var(--ink-3); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .rank-0 { background: #fde8e8; color: #dc2626; }
+  .rank-1 { background: #fef3e2; color: #ea8a0c; }
+  .rank-2 { background: #fdf0e7; color: var(--warn); }
+  .hot-q { font-size: 13px; font-weight: 600; line-height: 1.45; }
+  .hot-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .hot-count { font-size: 10.5px; color: var(--ink-3); }
+  .hot-arrow { color: #c3cad6; }
+
+  .stat-bar { margin: 16px; background: var(--card); border-radius: 14px; padding: 14px; display: flex; align-items: center; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .stat-cell { flex: 1; text-align: center; }
+  .stat-num { font-size: 20px; font-weight: 800; color: var(--brand-2); display: block; }
+  .stat-label { font-size: 10.5px; color: var(--ink-3); }
+  .stat-split { width: 1px; height: 26px; background: var(--line); }
+  .foot-note { text-align: center; font-size: 10px; color: #9aa3b5; padding: 4px 24px 20px; line-height: 1.7; }
+
+  /* 搜索候选面板 */
+  .result-mask { position: absolute; inset: 0; background: rgba(10,14,22,.45); z-index: 60; display: flex; align-items: flex-end; }
+  .result-panel { background: var(--card); width: 100%; border-radius: 20px 20px 0 0; padding: 16px 16px 10px; max-height: 72%; display: flex; flex-direction: column; animation: slideUp .25s ease-out; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+  .result-head { display: flex; align-items: flex-start; gap: 10px; }
+  .result-head-q { font-size: 15px; font-weight: 800; }
+  .result-head-s { font-size: 11px; color: var(--ink-3); display: block; margin-top: 2px; }
+  .result-close { margin-left: auto; color: var(--ink-3); font-size: 15px; cursor: pointer; padding: 2px 6px; }
+  .result-scroll { overflow-y: auto; margin-top: 10px; }
+  .result-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer; }
+  .result-item:active { background: var(--bg); }
+  .result-item-head { display: flex; align-items: center; gap: 8px; }
+  .result-item-title { font-size: 13.5px; font-weight: 700; }
+  .result-item-desc { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+  .result-item-meta { font-size: 10px; color: var(--ink-3); margin-top: 5px; }
+  .result-fallback { text-align: center; font-size: 12.5px; color: var(--brand-2); font-weight: 600; padding: 11px; cursor: pointer; border-top: 1px solid var(--line); }
+
+  /* ============ Tab Bar ============ */
+  #tabbar { display: flex; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+  #tabbar.hide { display: none; }
+  .tab-item { flex: 1; text-align: center; cursor: pointer; color: #9aa3b5; font-size: 10.5px; }
+  .tab-item .t-ico { font-size: 20px; display: block; line-height: 1.2; }
+  .tab-item.on { color: var(--brand); font-weight: 700; }
+
+  /* ============ AI 对话 ============ */
+  #v-chat { background: var(--bg); }
+  .msg-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; }
+  .intro { text-align: center; font-size: 11px; color: var(--ink-3); background: #eef4f0; border-radius: 10px; padding: 8px; margin-bottom: 14px; }
+  .intro-line { display: block; }
+  .msg-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .msg-user { flex-direction: row-reverse; }
+  .avatar { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; color: #fff; }
+  .avatar-ai { background: linear-gradient(140deg, var(--brand-2), var(--brand)); }
+  .avatar-user { background: linear-gradient(140deg, #0b6f66, #0f9b8e); }
+  .bubble-user { background: var(--brand); color: #fff; border-radius: 14px 14px 4px 14px; padding: 9px 13px; font-size: 13.5px; max-width: 76%; }
+  .ai-wrap { max-width: 86%; }
+  .conf { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 6px 10px; border-radius: 10px 10px 0 0; }
+  .conf-caution { background: var(--warn-soft); color: var(--warn); }
+  .conf-low { background: #eceff4; color: var(--ink-2); }
+  .conf-web { background: var(--accent-soft); color: #0b6f66; }
+  .card-ai { background: var(--card); border-radius: 0 14px 14px 14px; padding: 13px; box-shadow: 0 2px 10px rgba(20,24,33,.05); }
+  .card-ai.with-conf { border-radius: 0 0 14px 14px; }
+  .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-title { font-size: 14.5px; font-weight: 800; }
+  .block { margin-top: 11px; }
+  .block-label { font-size: 11px; font-weight: 800; color: var(--brand-2); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+  .block-label::before { content: ""; width: 3px; height: 11px; border-radius: 2px; background: var(--brand); display: inline-block; }
+  .block-text { font-size: 12.5px; color: var(--ink-2); }
+  .step-line { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+  .step-idx { width: 17px; height: 17px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-2); font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-txt { font-size: 12.5px; color: var(--ink-2); }
+  .step-more { font-size: 11px; color: var(--brand-2); cursor: pointer; margin-top: 2px; }
+  .sub-block { background: var(--bg); border-radius: 10px; padding: 9px 11px; margin-bottom: 6px; }
+  .sub-label { font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+  .sub-text { font-size: 12px; color: var(--ink-2); }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11px; background: #eef2f9; color: var(--ink-2); padding: 3px 10px; border-radius: 999px; }
+  .pit-item { display: flex; gap: 7px; margin-bottom: 5px; align-items: flex-start; }
+  .pit-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--warn-soft); color: var(--warn); font-size: 9.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; }
+  .pit-text { font-size: 12px; color: var(--ink-2); }
+  .place-row { display: flex; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+  .place-label { color: var(--ink-3); flex-shrink: 0; }
+  .place-value { color: var(--ink-2); }
+  .integrity { font-size: 10.5px; color: #0b6f66; background: var(--accent-soft); border-radius: 8px; padding: 7px 10px; margin-top: 11px; }
+  .src-box { background: var(--bg); border-radius: 10px; padding: 9px 11px; margin-top: 11px; }
+  .src-head { font-size: 11px; font-weight: 800; color: var(--ink-2); margin-bottom: 5px; }
+  .src-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .src-pill { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 5px; flex-shrink: 0; }
+  .src-pill.L1 { background: var(--ok-soft); color: var(--ok); }
+  .src-pill.L2 { background: var(--purple-soft); color: var(--purple); }
+  .src-pill.L3 { background: var(--warn-soft); color: var(--warn); }
+  .src-name { font-size: 11px; color: var(--ink-2); }
+  .src-time { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+  .card-actions { display: flex; gap: 8px; margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .act { font-size: 11.5px; color: var(--ink-2); background: var(--bg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .act-line { color: var(--brand-2); background: var(--brand-soft); }
+  .typing { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 14px 14px 14px 4px; padding: 11px 14px; box-shadow: 0 2px 10px rgba(20,24,33,.05); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); animation: blink 1s infinite; }
+  .dot-2 { animation-delay: .2s; } .dot-3 { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .typing-text { font-size: 11px; color: var(--ink-3); margin-left: 3px; }
+  .chips { margin: 4px 0 14px 40px; }
+  .chips-title { font-size: 10.5px; color: var(--ink-3); margin-bottom: 6px; }
+  .chip-item { display: inline-block; font-size: 11.5px; color: var(--brand-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; margin: 0 6px 6px 0; cursor: pointer; }
+  .input-bar { background: var(--card); border-top: 1px solid var(--line); padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); flex-shrink: 0; }
+  .input-box { display: flex; gap: 8px; align-items: center; }
+  .input-box input { flex: 1; background: var(--bg); border: none; outline: none; border-radius: 999px; padding: 10px 15px; font-size: 13px; color: var(--ink); min-width: 0; }
+  .send-btn { font-size: 12.5px; font-weight: 700; color: #9aa3b5; background: var(--bg); padding: 9px 15px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
+  .send-on { color: #fff; background: var(--brand); }
+  .input-tip { text-align: center; font-size: 9.5px; color: #a5aebf; margin-top: 6px; }
+
+  /* ============ 指南列表 ============ */
+  .guide-hero { background: linear-gradient(150deg, var(--brand-2), var(--brand)); color: #fff; padding: 4px 16px 18px; }
+  .guide-hero .ht { font-size: 18px; font-weight: 800; margin-top: 6px; }
+  .guide-hero .hs { font-size: 11.5px; opacity: .85; margin-top: 3px; }
+  .cat-chips { display: flex; gap: 7px; overflow-x: auto; padding: 12px 16px 4px; }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chip { font-size: 12px; padding: 6px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .cat-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+  .g-item { background: var(--card); border-radius: 14px; padding: 13px; margin: 0 16px 9px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .g-head { display: flex; align-items: center; gap: 8px; }
+  .g-title { font-size: 14.5px; font-weight: 800; flex: 1; min-width: 0; }
+  .g-desc { font-size: 11.5px; color: var(--ink-2); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .g-meta { font-size: 10px; color: var(--ink-3); margin-top: 6px; display: flex; gap: 5px; align-items: center; }
+
+  /* ============ 详情页 ============ */
+  .d-head { background: var(--card); padding: 14px 16px 16px; border-bottom: 1px solid var(--line); }
+  .d-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .d-title { font-size: 19px; font-weight: 800; margin-top: 8px; line-height: 1.4; }
+  .d-meta { font-size: 10.5px; color: var(--ink-3); margin-top: 5px; }
+  .d-body { padding: 4px 16px 90px; }
+  .d-sec { margin-top: 14px; }
+  .d-sec-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .d-num { width: 20px; height: 20px; border-radius: 6px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .d-sec-t { font-size: 14.5px; font-weight: 800; }
+  .d-sec-right { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+  .d-conclusion { background: var(--card); border-left: 3px solid var(--brand); border-radius: 10px; padding: 11px 13px; font-size: 12.5px; color: var(--ink-2); box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .d-para { background: var(--card); border-radius: 10px; padding: 11px 13px; font-size: 12.5px; color: var(--ink-2); box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .timeline { background: var(--card); border-radius: 12px; padding: 13px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .tl-item { display: flex; gap: 11px; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-2); font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tl-dot-on { background: var(--brand); color: #fff; }
+  .tl-line { width: 2px; flex: 1; background: var(--line); margin: 3px 0; min-height: 16px; }
+  .tl-body { padding-bottom: 14px; flex: 1; min-width: 0; }
+  .tl-title { font-size: 13px; font-weight: 700; }
+  .tl-time { font-size: 10.5px; color: var(--accent); margin-top: 2px; display: block; }
+  .tl-channel { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .progress-wrap { height: 5px; background: #eef2f9; border-radius: 999px; overflow: hidden; margin-bottom: 9px; }
+  .progress { height: 100%; background: linear-gradient(90deg, var(--brand), var(--accent)); border-radius: 999px; transition: width .25s; }
+  .mat-item { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .checkbox { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid #c3cad6; font-size: 11px; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .checkbox.checked { background: var(--brand); border-color: var(--brand); }
+  .mat-name { font-size: 13px; font-weight: 600; }
+  .mat-done { text-decoration: line-through; color: var(--ink-3); }
+  .mat-note { font-size: 10.5px; color: var(--ink-3); }
+  .place-item { display: flex; gap: 10px; background: var(--card); border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; font-size: 12px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .place-k { color: var(--ink-3); flex-shrink: 0; }
+  .place-v { color: var(--ink-2); }
+  .pit2 { display: flex; gap: 9px; background: var(--warn-soft); border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; font-size: 12px; color: #7a3210; }
+  .pit-n { width: 17px; height: 17px; border-radius: 50%; background: var(--warn); color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .src2 { display: flex; gap: 9px; align-items: center; background: var(--card); border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .src2-name { font-size: 12px; font-weight: 600; }
+  .src2-date { font-size: 10px; color: var(--ink-3); }
+  .expire-tip { font-size: 10.5px; color: var(--ink-3); background: var(--bg); border-radius: 8px; padding: 8px 11px; }
+  .faq2 { background: var(--card); border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; font-size: 12.5px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .d-tail { font-size: 10px; color: #9aa3b5; text-align: center; padding: 14px 10px 0; line-height: 1.7; }
+  .d-bar { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; align-items: center; padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); gap: 12px; }
+  .bar-ico { text-align: center; cursor: pointer; font-size: 10px; color: var(--ink-2); }
+  .bar-ico-s { font-size: 18px; display: block; line-height: 1.1; }
+  .bar-main { flex: 1; background: var(--brand); color: #fff; text-align: center; font-size: 13.5px; font-weight: 700; padding: 10px; border-radius: 999px; cursor: pointer; }
+
+  /* ============ 课业答疑 ============ */
+  .course-hero { background: linear-gradient(150deg, #0b6f66, #0f9b8e); color: #fff; padding: 4px 16px 16px; }
+  .course-hero .ht { font-size: 18px; font-weight: 800; margin-top: 6px; }
+  .course-hero .hs { font-size: 11.5px; opacity: .85; margin-top: 3px; }
+  .nav-badge { font-size: 10px; background: rgba(255,255,255,.2); color: #fff; padding: 2px 9px; border-radius: 999px; }
+  .course-tabs { display: flex; gap: 7px; overflow-x: auto; margin-top: 12px; }
+  .course-tabs::-webkit-scrollbar { display: none; }
+  .ctab { background: rgba(255,255,255,.14); border-radius: 12px; padding: 7px 13px; cursor: pointer; flex-shrink: 0; text-align: center; }
+  .ctab-on { background: #fff; }
+  .ctab-n { font-size: 12px; font-weight: 700; display: block; color: #fff; }
+  .ctab-t { font-size: 9.5px; opacity: .8; display: block; color: #fff; }
+  .ctab-on .ctab-n, .ctab-on .ctab-t { color: var(--ink); opacity: 1; }
+  .c-stats { display: flex; margin-top: 12px; }
+  .c-stat { flex: 1; text-align: center; }
+  .c-num { font-size: 17px; font-weight: 800; display: block; color: var(--brand-2); }
+  .c-label { font-size: 9.5px; color: var(--ink-3); }
+  .c-badge { font-size: 10px; background: var(--ok-soft); color: var(--ok); padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+  .points { padding: 0 16px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .point { font-size: 12px; background: var(--card); border: 1px solid var(--line); color: var(--purple); padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+  .hot-box { padding: 0 16px; }
+  .hot-item2 { background: var(--card); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .hot-top { display: flex; justify-content: space-between; align-items: center; }
+  .hot-page { font-size: 10px; color: var(--ink-3); }
+  .hot-q2 { font-size: 13px; font-weight: 600; margin-top: 5px; }
+  .hot-go { font-size: 11px; color: var(--brand-2); margin-top: 5px; }
+  .wrong-item { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .wrong-sub { font-size: 10px; color: var(--purple); background: var(--purple-soft); border-radius: 5px; padding: 1px 6px; }
+  .wrong-q { font-size: 12.5px; font-weight: 600; margin-top: 3px; }
+  .wrong-time { font-size: 10px; color: var(--ink-3); }
+  .wrong-status { font-size: 10.5px; color: var(--warn); background: var(--warn-soft); padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
+  .ws-done { color: var(--ok); background: var(--ok-soft); }
+  .integrity2 { margin: 14px 16px; background: var(--accent-soft); border-radius: 12px; padding: 11px 13px; }
+  .it-t { font-size: 12px; font-weight: 800; color: #0b6f66; display: block; }
+  .it-c { font-size: 11px; color: #0b6f66; opacity: .85; margin-top: 4px; display: block; }
+  .ask-bar { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); background: var(--brand); color: #fff; border-radius: 999px; padding: 12px 18px; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px rgba(30,158,90,.4); }
+
+  /* ============ 番茄钟 ============ */
+  #v-timer { background: linear-gradient(170deg, #10261c 0%, #167244 130%); }
+  .timer-nav { display: flex; align-items: center; padding: 14px 16px; color: #fff; }
+  .timer-nav .back { font-size: 24px; cursor: pointer; width: 30px; }
+  .timer-nav .tt { font-size: 15px; font-weight: 700; flex: 1; text-align: center; margin-right: 30px; }
+  .seg { display: flex; background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px; margin: 4px 60px 0; }
+  .seg-i { flex: 1; text-align: center; font-size: 12px; color: rgba(255,255,255,.7); padding: 6px; border-radius: 999px; cursor: pointer; }
+  .seg-on { background: #fff; color: var(--brand-2); font-weight: 700; }
+  .modes { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+  .mode { text-align: center; color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 16px; cursor: pointer; }
+  .mode-on { background: rgba(255,255,255,.18); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  .mode-name { font-size: 12.5px; font-weight: 600; display: block; }
+  .mode-time { font-size: 10.5px; display: block; margin-top: 3px; opacity: .85; }
+  .time-wrap { text-align: center; margin-top: 44px; }
+  .time { font-size: 68px; font-weight: 200; color: #fff; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+  .atask { color: rgba(255,255,255,.75); font-size: 12.5px; margin-top: 8px; }
+  .controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 34px; }
+  .ctl { color: rgba(255,255,255,.75); font-size: 12.5px; cursor: pointer; width: 64px; text-align: center; }
+  .ctl-main { width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(4px); transition: transform .15s; }
+  .ctl-main:active { transform: scale(.95); }
+  .stats { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 13px; backdrop-filter: blur(8px); }
+  .stats-row { display: flex; align-items: center; }
+  .tstat { flex: 1; text-align: center; color: #fff; }
+  .stat-n2 { font-size: 19px; font-weight: 800; display: block; }
+  .stat-l2 { font-size: 10px; opacity: .7; }
+  .stats-split { width: 1px; height: 24px; background: rgba(255,255,255,.2); }
+  .goal-line { height: 4px; background: rgba(255,255,255,.15); border-radius: 999px; margin-top: 11px; overflow: hidden; }
+  .goal-bar { height: 100%; background: #fff; border-radius: 999px; transition: width .3s; }
+
+  /* ============ 工单 ============ */
+  .sla { display: flex; gap: 10px; background: var(--accent-soft); margin: 14px 16px 0; border-radius: 12px; padding: 11px 13px; align-items: flex-start; }
+  .sla-t { font-size: 13px; font-weight: 800; color: #0b6f66; }
+  .sla-s { font-size: 10.5px; color: #0b6f66; opacity: .8; }
+  .tabs2 { display: flex; gap: 6px; padding: 12px 16px 4px; }
+  .tab2 { font-size: 12px; padding: 6px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); cursor: pointer; }
+  .tab2.on { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
+  .t-card { background: var(--card); border-radius: 14px; padding: 13px; margin: 0 16px 10px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .t-head { display: flex; justify-content: space-between; align-items: center; }
+  .t-id { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+  .t-q { font-size: 13.5px; font-weight: 700; margin-top: 6px; }
+  .t-meta { font-size: 10px; color: var(--ink-3); margin-top: 5px; }
+  .t-answer { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-top: 9px; }
+  .ta-label { font-size: 10.5px; font-weight: 800; color: var(--brand-2); }
+  .ta-text { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+  .ta-src { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+  .t-wait { background: var(--warn-soft); border-radius: 10px; padding: 9px 12px; margin-top: 9px; font-size: 11.5px; color: #7a3210; }
+  .tw-line { display: flex; gap: 8px; margin-bottom: 3px; }
+  .tw-k { color: rgba(122,50,16,.7); flex-shrink: 0; }
+  .t-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; }
+  .t-update { font-size: 10px; color: var(--ink-3); }
+  .t-btn { font-size: 11.5px; color: #fff; background: var(--brand); padding: 5px 13px; border-radius: 999px; cursor: pointer; }
+  .t-btn-ghost { color: var(--warn); background: var(--warn-soft); }
+  .empty2 { text-align: center; padding: 50px 20px; color: var(--ink-3); }
+  .empty-ico { font-size: 36px; display: block; }
+  .empty-t { font-size: 14px; font-weight: 700; margin-top: 10px; display: block; color: var(--ink-2); }
+  .empty-s { font-size: 11.5px; display: block; margin-top: 4px; }
+  .tail2 { text-align: center; font-size: 10px; color: #9aa3b5; padding: 6px 20px 20px; }
+
+  /* ============ 我的 ============ */
+  .mine-hero { background: linear-gradient(150deg, var(--brand-2), var(--brand)); color: #fff; padding: 10px 16px 22px; position: relative; overflow: hidden; }
+  .mine-hero .nav-t2 { font-size: 15px; font-weight: 700; }
+  .user { display: flex; align-items: center; gap: 13px; margin-top: 16px; position: relative; z-index: 2; }
+  .u-avatar { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; flex-shrink: 0; }
+  .u-name { font-size: 18px; font-weight: 800; }
+  .u-meta { font-size: 11.5px; opacity: .85; margin-top: 2px; }
+  .points2 { text-align: center; background: rgba(255,255,255,.14); border-radius: 14px; padding: 8px 14px; }
+  .p-num { font-size: 19px; font-weight: 800; display: block; }
+  .p-label { font-size: 9.5px; opacity: .8; }
+  .quick { display: flex; gap: 8px; padding: 14px 16px 0; }
+  .q-item { flex: 1; background: var(--card); border-radius: 14px; padding: 12px 4px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .q-ico { font-size: 20px; display: block; }
+  .q-t { font-size: 10.5px; color: var(--ink-2); margin-top: 4px; display: block; }
+  .hist-box { margin: 0 16px; background: var(--card); border-radius: 14px; padding: 4px 13px; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .hist-item { padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-top { display: flex; justify-content: space-between; align-items: center; }
+  .hist-time { font-size: 10px; color: var(--ink-3); }
+  .hist-q { font-size: 12.5px; margin-top: 4px; }
+  .hist-empty { text-align: center; font-size: 11.5px; color: var(--ink-3); padding: 16px 0; }
+  .menu { margin: 14px 16px 0; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(20,24,33,.04); }
+  .m-item { display: flex; align-items: center; padding: 13px 15px; border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
+  .m-item:last-child { border-bottom: none; }
+  .m-v { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+  .m-arrow { color: #c3cad6; margin-left: 8px; }
+  .mine-foot { text-align: center; font-size: 10px; color: #9aa3b5; padding: 16px 20px 24px; line-height: 1.7; }
+
+  /* ============ Toast / Modal ============ */
+  #toast { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); background: rgba(20,24,33,.88); color: #fff; font-size: 12.5px; padding: 9px 18px; border-radius: 999px; z-index: 200; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+  #modal { position: absolute; inset: 0; background: rgba(10,14,22,.5); z-index: 100; display: none; align-items: center; justify-content: center; padding: 30px; }
+  #modal.show { display: flex; }
+  .modal-box { background: var(--card); border-radius: 18px; padding: 20px; max-height: 70%; overflow-y: auto; width: 100%; }
+  .modal-t { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+  .modal-c { font-size: 12.5px; color: var(--ink-2); line-height: 1.8; }
+  .modal-btn { margin-top: 16px; background: var(--brand); color: #fff; text-align: center; font-size: 13.5px; font-weight: 700; padding: 10px; border-radius: 999px; cursor: pointer; }
+
+  .bottom-space { height: 20px; }
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <!-- ============ Splash ============ -->
+  <div class="view" id="v-splash">
+    <div class="splash-logo">课</div>
+    <div class="splash-name">课坑速查</div>
+    <div class="splash-slogan">问课坑，不踩坑</div>
+    <div class="splash-foot">校园办事指南 × 课业答疑 · Web 演示版</div>
+  </div>
+
+  <!-- ============ 首页（办事指南） ============ -->
+  <div class="view" id="v-index">
+    <div class="scroll">
+      <div class="hero">
+        <div class="brand"><div class="brand-logo">课</div><span class="brand-name">办事指南</span></div>
+        <div class="hero-title">问课坑，不踩坑。</div>
+        <div class="hero-sub">把散在学长脑中和文件堆里的经验，变成 7×24 小时的答案</div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="search-input" placeholder="想问什么？例如“转专业名额怎么算”" />
+          <div class="search-btn tap" onclick="doSearch()">提问</div>
+        </div>
+        <div class="hero-deco deco-1"></div><div class="hero-deco deco-2"></div>
+      </div>
+      <div class="notice-bar" id="notice-bar"></div>
+      <div class="engines">
+        <div class="engine engine-a tap" onclick="nav('guide')">
+          <span class="engine-tag">引擎 A</span>
+          <div class="engine-name">校园办事指南</div>
+          <div class="engine-desc">奖助学金 · 学籍 · 请假 · 报修</div>
+          <div class="engine-foot"><span>官方文档为准</span><span>→</span></div>
+          <div class="engine-bg">🏛</div>
+        </div>
+        <div class="engine engine-b tap" onclick="nav('course')">
+          <span class="engine-tag">引擎 B</span>
+          <div class="engine-name">课业答疑助手</div>
+          <div class="engine-desc">考点 · 思路 · 易错点 · 拓展</div>
+          <div class="engine-foot"><span>引导式讲解</span><span>→</span></div>
+          <div class="engine-bg">📐</div>
+        </div>
+      </div>
+      <div class="sec-title"><span class="t">按分类找</span><span class="more tap" onclick="nav('guide')">全部分类 ›</span></div>
+      <div class="cat-grid" id="cat-grid"></div>
+      <div class="sec-title"><span class="t">本周热门</span><span class="more">按提问量排序</span></div>
+      <div class="hot-list" id="hot-list"></div>
+      <div class="stat-bar" id="stat-bar"></div>
+      <div class="foot-note">本页内容以官方文档为准<br/>回答仅依据三级知识库生成，事实类均标注出处；找不到依据时宁可不答，转人工。</div>
+    </div>
+    <!-- 搜索候选面板 -->
+    <div class="result-mask" id="result-mask" style="display:none" onclick="closeResult(event)">
+      <div class="result-panel" onclick="event.stopPropagation()">
+        <div class="result-head">
+          <div class="flex1"><span class="result-head-q" id="result-q"></span><span class="result-head-s" id="result-s"></span></div>
+          <div class="result-close tap" onclick="closeResult()">✕</div>
+        </div>
+        <div class="result-scroll" id="result-list"></div>
+        <div class="result-fallback tap" onclick="fallbackToAI()">都不是我想要的，让 AI 帮我答 →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ AI 对话 ============ -->
+  <div class="view" id="v-chat">
+    <div class="navbar">
+      <div class="nav-title-wrap"><span class="nav-t">课坑 AI</span><span class="nav-s">依据三级知识库作答</span></div>
+      <div class="nav-act tap" onclick="transferHuman('fromNav')">转人工</div>
+    </div>
+    <div class="msg-scroll" id="msg-scroll">
+      <div class="intro"><span class="intro-line">回答会标注出处与更新时间；</span><span class="intro-line">没有依据时，不会给你编一个流程。</span></div>
+      <div id="msg-list"></div>
+      <div class="chips" id="chips" style="display:none"></div>
+    </div>
+    <div class="input-bar">
+      <div class="input-box">
+        <input id="chat-input" placeholder="继续追问，或换个说法再问一次" oninput="onChatInput(this.value)" onkeydown="if(event.key==='Enter')sendChat()" />
+        <div class="send-btn" id="send-btn" onclick="sendChat()">发送</div>
+      </div>
+      <div class="input-tip">AI 仅依据校本知识库作答 · 事实类回答 100% 附出处</div>
+    </div>
+  </div>
+
+  <!-- ============ 我的 ============ -->
+  <div class="view" id="v-mine">
+    <div class="scroll">
+      <div class="mine-hero">
+        <div class="nav-t2">我的</div>
+        <div class="user">
+          <div class="u-avatar">课</div>
+          <div class="flex1">
+            <div class="u-name" id="u-name">同学</div>
+            <div class="u-meta">数据科学学院 · 2024 级</div>
+          </div>
+          <div class="points2"><span class="p-num">120</span><span class="p-label">贡献积分</span></div>
+        </div>
+        <div class="hero-deco deco-1"></div>
+      </div>
+      <div class="quick">
+        <div class="q-item tap" onclick="nav('tickets')"><span class="q-ico">🎫</span><span class="q-t">我的工单</span></div>
+        <div class="q-item tap" onclick="toast('演示版：收藏列表为空')"><span class="q-ico">⭐</span><span class="q-t">我的收藏</span></div>
+        <div class="q-item tap" onclick="nav('timer')"><span class="q-ico">🍅</span><span class="q-t">番茄钟</span></div>
+        <div class="q-item tap" onclick="toast('感谢反馈，演示版暂不支持提交')"><span class="q-ico">✉️</span><span class="q-t">意见反馈</span></div>
+      </div>
+      <div class="sec-title"><span class="t">最近提问</span><span class="more">全部提问 ›</span></div>
+      <div class="hist-box" id="hist-box"></div>
+      <div class="menu">
+        <div class="m-item tap" onclick="toast('演示版暂不支持编辑资料')"><span>编辑个人资料</span><span class="m-v">头像 / 昵称</span><span class="m-arrow">›</span></div>
+        <div class="m-item tap" onclick="nav('course')"><span>我的错题本</span><span class="m-v">按课程查看</span><span class="m-arrow">›</span></div>
+        <div class="m-item tap" onclick="showAbout()"><span>关于课坑速查</span><span class="m-v">Web 演示版</span><span class="m-arrow">›</span></div>
+        <div class="m-item tap" onclick="showPolicy()"><span>用户协议与隐私说明</span><span class="m-arrow">›</span></div>
+        <div class="m-item tap" onclick="toast('申请已收到，感谢参与共建！')"><span>申请成为答疑官</span><span class="m-v">积分 + 志愿时长</span><span class="m-arrow">›</span></div>
+      </div>
+      <div class="mine-foot">课坑速查 · 校园 AI 问答服务<br/>回答仅依据三级知识库生成，涉及个人个案由人工兜底处理</div>
+    </div>
+  </div>
+
+  <!-- ============ 指南列表 ============ -->
+  <div class="view" id="v-guide">
+    <div class="guide-hero">
+      <div class="navbar" style="background:transparent;border:none;padding:0;">
+        <div class="back tap" onclick="back()" style="color:#fff">‹</div>
+        <div class="nav-t" style="color:#fff">校园办事指南</div>
+      </div>
+      <div class="ht">官方文档，结构化拆好</div>
+      <div class="hs">结论 · 流程 · 材料 · 坑点 · 出处，一步到位</div>
+    </div>
+    <div class="cat-chips" id="cat-chips"></div>
+    <div class="scroll" id="guide-list"></div>
+  </div>
+
+  <!-- ============ 详情 ============ -->
+  <div class="view" id="v-detail">
+    <div class="navbar">
+      <div class="back tap" onclick="back()">‹</div>
+      <div class="nav-title-wrap"><span class="nav-t">办事指南</span><span class="nav-s">7 段式 · 标注出处与时效</span></div>
+    </div>
+    <div class="scroll" id="detail-body"></div>
+    <div class="d-bar">
+      <div class="bar-ico tap" id="fav-btn" onclick="toggleFav()"><span class="bar-ico-s">☆</span><span>收藏</span></div>
+      <div class="bar-main tap" onclick="askAIAboutGuide()">还有疑问？问 AI</div>
+    </div>
+  </div>
+
+  <!-- ============ 课业答疑 ============ -->
+  <div class="view" id="v-course">
+    <div class="course-hero">
+      <div class="navbar" style="background:transparent;border:none;padding:0;">
+        <div class="back tap" onclick="back()" style="color:#fff">‹</div>
+        <div class="nav-t" style="color:#fff">课业答疑</div>
+        <div class="nav-badge">L2 课程库</div>
+      </div>
+      <div class="ht">只讲考点和思路，不替你写作业</div>
+      <div class="hs">答案定位到课件页码 · 默认引导式解析</div>
+      <div class="course-tabs" id="course-tabs"></div>
+    </div>
+    <div class="scroll" id="course-body"></div>
+    <div class="ask-bar tap" onclick="goChatWith('')"><span>有问题直接打字问</span><span>›</span></div>
+  </div>
+
+  <!-- ============ 番茄钟 ============ -->
+  <div class="view" id="v-timer">
+    <div class="timer-nav"><div class="back tap" onclick="back()">‹</div><div class="tt" id="timer-title">番茄钟</div></div>
+    <div class="seg" id="timer-seg">
+      <div class="seg-i seg-on" data-k="timer" onclick="timerSeg('timer')">专注计时</div>
+      <div class="seg-i" data-k="todo" onclick="timerSeg('todo')">待办清单</div>
+    </div>
+    <div id="timer-panel">
+      <div class="modes" id="modes"></div>
+      <div class="time-wrap">
+        <div class="time" id="time-text">25:00</div>
+        <div class="atask" id="atask" style="display:none"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl tap" id="ctl-reset" onclick="timerReset()">重置</div>
+        <div class="ctl-main tap" id="ctl-main" onclick="timerToggle()">开始</div>
+        <div class="ctl tap" onclick="timerSkip()">跳过</div>
+      </div>
+      <div class="stats">
+        <div class="stats-row" id="timer-stats"></div>
+        <div class="goal-line"><div class="goal-bar" id="goal-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div id="todo-panel" style="display:none" class="scroll">
+      <div style="padding:16px;display:flex;gap:8px;">
+        <input id="todo-input" placeholder="添加一个专注任务，例如：复习高数第 3 章" style="flex:1;background:#fff;border:none;border-radius:12px;padding:11px 14px;font-size:13px;outline:none;color:var(--ink);" onkeydown="if(event.key==='Enter')addTodo()" />
+        <div class="tap" style="background:var(--brand);color:#fff;font-size:13px;font-weight:700;padding:11px 16px;border-radius:12px;" onclick="addTodo()">添加</div>
+      </div>
+      <div id="todo-list" style="padding:0 16px 30px;"></div>
+    </div>
+  </div>
+
+  <!-- ============ 工单 ============ -->
+  <div class="view" id="v-tickets">
+    <div class="navbar">
+      <div class="back tap" onclick="back()">‹</div>
+      <div class="nav-title-wrap"><span class="nav-t">我的工单</span><span class="nav-s">人工兜底闭环</span></div>
+    </div>
+    <div class="sla">
+      <span style="font-size:18px">⏱</span>
+      <div class="flex1">
+        <div class="sla-t">人工兜底服务标准</div>
+        <div class="sla-s">工作时段 2 小时内响应 · 非工作时段次日 12:00 前 · 答案审核后回流 L3 知识库</div>
+      </div>
+    </div>
+    <div class="tabs2" id="ticket-tabs">
+      <div class="tab2 on" data-k="all" onclick="ticketTab('all')">全部</div>
+      <div class="tab2" data-k="pending" onclick="ticketTab('pending')">进行中</div>
+      <div class="tab2" data-k="resolved" onclick="ticketTab('resolved')">已解决</div>
+    </div>
+    <div class="scroll" id="ticket-list" style="padding-top:10px;"></div>
+  </div>
+
+  <!-- ============ Tab Bar ============ -->
+  <div id="tabbar">
+    <div class="tab-item" data-t="chat" onclick="switchTab('chat')"><span class="t-ico">🤖</span>AI</div>
+    <div class="tab-item" data-t="index" onclick="switchTab('index')"><span class="t-ico">📖</span>办事指南</div>
+    <div class="tab-item" data-t="mine" onclick="switchTab('mine')"><span class="t-ico">👤</span>我的</div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="modal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-t" id="modal-t"></div>
+      <div class="modal-c" id="modal-c"></div>
+      <div class="modal-btn tap" onclick="closeModal()">我知道了</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据层（与小程序 mock.js 同源） ================= */
+const CATEGORIES = [
+  { id: 'award', name: '奖助学金', icon: '💰', desc: '奖助学金 · 困难认定 · 助学贷款' },
+  { id: 'academic', name: '学籍教务', icon: '📘', desc: '转专业 · 休复学 · 缓考补考' },
+  { id: 'daily', name: '日常事务', icon: '🏠', desc: '请假 · 报修 · 校园卡' },
+  { id: 'club', name: '青年社区', icon: '🎪', desc: '青年社区 · 社团 · 场地' },
+  { id: 'career', name: '就业毕业', icon: '💼', desc: '去向登记 · 档案 · 户口' },
+  { id: 'course', name: '课程考点', icon: '📝', desc: '课件考点 · 变式题' }
+];
+
+const GUIDES = [
+  {
+    id: 'g_hardship', title: '家庭经济困难认定', cat: 'award', level: 'L1', levelText: 'L1 官方库',
+    askCount: 1286, updatedAt: '2025-09-16',
+    conclusion: '家庭经济困难认定每学年认定一次，按困难程度分为“特别困难”和“一般困难”两级，需经过个人申请、班级民主评议、社区复审、学校审核公示四个环节，是申请国家助学金、励志奖学金、勤工助学等的重要依据。',
+    audience: '西安欧亚学院全日制在籍在册学生。特殊群体（建档立卡、低保、孤残、烈士子女等）优先认定为特别困难。',
+    steps: [
+      { title: '填写认定申请表', time: '新生随通知书寄送 / 在校生每学年结束前发放', channel: '《陕西省家庭经济困难学生认定暨国家教育资助申请表》' },
+      { title: '提交本人及家庭情况证明', time: '申请时同步', channel: '低保证、残疾证、医疗单据、收入证明等（自愿提交）' },
+      { title: '班级（楼层）评议小组民主评议', time: '申请后', channel: '青年社区班级（楼层）认定评议小组' },
+      { title: '社区复审 → 学校审核', time: '评议后', channel: '青年社区认定工作小组 → 学生资助管理中心 → 学校资助工作领导小组' },
+      { title: '结果公示并作为资助依据', time: '审核完成后', channel: '公示无异议后生效' }
+    ],
+    materials: [
+      { name: '家庭经济困难认定申请表', note: '《陕西省家庭经济困难学生认定暨国家教育资助申请表》' },
+      { name: '户口本、家庭收入证明', note: '说明家庭收入、财产、债务状况' },
+      { name: '相关困难证明', note: '低保证、残疾证、医疗诊断书等，有则提交' }
+    ],
+    places: [
+      { label: '线上入口', value: '学校智慧学工系统 → 资助管理' },
+      { label: '归口部门', value: '学生发展处 · 学生资助管理中心' }
+    ],
+    pitfalls: ['认定每学年一次，次年需重新申请，不会自动延续', '材料务必真实，弄虚作假将按规处理', '公示期有异议可向分院或学校反映（电话/邮箱反馈）'],
+    sources: [
+      { level: 'L1', name: '《西安欧亚学院家庭经济困难学生认定工作办法》', date: '2025' },
+      { level: 'L1', name: '《西安欧亚学院学生资助经费提取与使用管理办法》ZD/XS-096-2025.6.9', date: '2025-06-09' }
+    ],
+    faqs: ['困难认定需要每年重新申请吗？', '没有低保证可以申请吗？', '认定结果什么时候影响助学金？']
+  },
+  {
+    id: 'g_transfer', title: '转专业申请', cat: 'academic', level: 'L1', levelText: 'L1 官方库',
+    askCount: 942, updatedAt: '2025-09-16',
+    conclusion: '转专业办理时间为每学期期末至下学期初，每人每次只能登记 1 个转专业意向；需符合转入专业高考选考科类要求，并具备兴趣特长、身体原因、特殊困难等条件之一。入学未满 1 学期、本科三年级（含）以上等情形不得转专业。',
+    audience: '全体统招全日制在校学生。跨学科类别（艺术/体育与普通类）、定向培养、受处分、欠费未办缓交、转专业超过 4 次等情形不得申请。',
+    steps: [
+      { title: '转专业意向登记', time: '每学期开课两周后', channel: '每人每次限登记 1 个意向' },
+      { title: '提交转专业申请', time: '每学期末（按教务处安排）', channel: '本人按时提交，可与意向不同，逾期不受理' },
+      { title: '教务处审核 + 财务核算学费', time: '申请后', channel: '教务处审核基本条件，财务处核算学费标准' },
+      { title: '结算学费', time: '审核通过后', channel: '按转入年级及专业学费标准结算' },
+      { title: '公示 + 报到', time: '开学初', channel: '名单公示，学生到转入分院报到' }
+    ],
+    materials: [
+      { name: '转专业申请', note: '按教务处通知提交' },
+      { name: '佐证材料', note: '兴趣特长 / 医院诊断 / 特殊困难证明等（视申请条件）' }
+    ],
+    places: [
+      { label: '线上入口', value: '教务系统（按教务处转专业工作安排）' },
+      { label: '归口部门', value: '教务处（组织）· 各分院（具体实施）' }
+    ],
+    pitfalls: ['入学未满 1 学期不得转专业；本科三年级（含）、专科二年级（含）以上不得转', '跨学科类别（艺术类、体育类与普通类）不得互转', '在校期间办理转专业超过 4 次（含退回）的不得再申请', '转专业后明显不适应的，可在转入后两周内申请退回原专业'],
+    sources: [{ level: 'L1', name: '《西安欧亚学院学生转专业管理办法》ZD/JX-082-2025.7.9', date: '2025-07-09' }],
+    faqs: ['大二还能转专业吗？', '转专业后成绩怎么算？', '转专业能转回原专业吗？']
+  },
+  {
+    id: 'g_leave', title: '请假办理（病假 / 事假）', cat: 'daily', level: 'L1', levelText: 'L1 官方库',
+    askCount: 2103, updatedAt: '2025-09-16',
+    conclusion: '课程请假向职业导师（学业导师）申请，离校请假向社区辅导员申请；离校请假 1 天以上需填写审批表，14 天以内由社区审批，14 天以上由分院审批并同步线上学工系统流程；期满后 1 个工作日内联系辅导员销假。',
+    audience: '全体在校学生。请假须事前办理，事后补假无效（突发急病等特殊情况除外）。',
+    steps: [
+      { title: '课程请假（不离校）', time: '上课前', channel: '向职业导师申请，填写《学生日常请假登记表》并审批备案' },
+      { title: '离校请假', time: '离校前', channel: '向社区辅导员申请，写明事由、前往地点、联系人及交通方式' },
+      { title: '离校 1 天以上审批', time: '离校前', channel: '填写审批表，社区辅导员核实（涉及课程需职业导师签字）' },
+      { title: '较长离校审批', time: '离校前', channel: '14 天以内社区审批；14 天以上分院审批并走线上学工系统' },
+      { title: '销假 / 续假', time: '期满后 1 个工作日内', channel: '联系辅导员销假；逾期需提前履行续假手续' }
+    ],
+    materials: [
+      { name: '请假事由说明', note: '含课程名称、上课时间、请假节次、任课教师等' },
+      { name: '医院诊断证明', note: '病假需提供' },
+      { name: '离校信息', note: '前往地点、联系人及联系方式、交通工具' }
+    ],
+    places: [
+      { label: '办理对象', value: '课程请假 → 职业导师；离校请假 → 社区辅导员' },
+      { label: '线上入口', value: '线上学工系统（14 天以上离校请假）' }
+    ],
+    pitfalls: ['事后补假无效，特殊情况须及时报备', '请假期间遇公休日/法定节假日，请假天数连续计算', '因请假缺勤缺课按《课程考核管理规范》《统招生学籍管理规定》处理'],
+    sources: [
+      { level: 'L1', name: '《西安欧亚学院统招生学籍管理规定》ZD/JX-066-2017.8.29', date: '2017-08-29' },
+      { level: 'L1', name: '高职学院学生请销假流程及审批表', date: '2025' }
+    ],
+    faqs: ['请假会影响评奖吗？', '实习期间怎么请假？', '急病来不及提交怎么办？']
+  },
+  {
+    id: 'g_repair', title: '宿舍入住与公物报修', cat: 'daily', level: 'L1', levelText: 'L1 官方库',
+    askCount: 1580, updatedAt: '2020-06-09',
+    conclusion: '学生公寓门禁每日 6:30 开门、23:00 关门，刷校园一卡通进出；公物自然损坏应及时报修，人为损坏、丢失需照价赔偿；公寓内严禁使用违规电器、私接电源、养宠物、酗酒等。',
+    audience: '全校在校住宿学生。',
+    steps: [
+      { title: '办理入住', time: '入住时', channel: '持注册程序表、交费清单、统一安排的宿舍号/床位号，到公寓楼值班室登记' },
+      { title: '公物自然损坏报修', time: '发现后', channel: '及时向公寓服务中心报修' },
+      { title: '人为损坏赔偿', time: '损坏后', channel: '照价赔偿，责任无法落实的由宿舍住宿学生共同分摊' },
+      { title: '离校退宿', time: '离校时', channel: '公寓管理员检查验收公物无损后办理离宿、离校手续' }
+    ],
+    materials: [
+      { name: '入住材料', note: '注册程序表、交费清单' },
+      { name: '报修信息', note: '故障部位说明（必要时拍照）' }
+    ],
+    places: [
+      { label: '归口部门', value: '学生发展处（学生事务）；后勤集团物业管理公司（安全/卫生/资产）' },
+      { label: '门禁时间', value: '6:30 开门 · 23:00 关门' }
+    ],
+    pitfalls: ['严禁使用热得快、电炉、电饭锅、电热杯、电吹风、电热毯等违规电器，违者暂扣并给予警告', '公寓内禁止养宠物、酗酒、留宿外来人员', '夜间晚归需在值班室登记，累计两次晚归按一次夜不归宿对待'],
+    sources: [{ level: 'L1', name: '《西安欧亚学院学生公寓管理规定》', date: '2020-06-09' }],
+    faqs: ['报修多久能上门？', '维修收费吗？', '晚上回来晚了怎么办？']
+  },
+  {
+    id: 'g_agreement', title: '毕业就业与档案转递', cat: 'career', level: 'L1', levelText: 'L1 官方库',
+    askCount: 736, updatedAt: '2025-06-26',
+    conclusion: '毕业去向登记是办理离校手续的必要环节，通过“国家大学生就业服务平台”完成；档案由学校通过机要通信或邮政特快专递转递，严禁个人自带和保管档案；户口可迁往就业创业地或迁回入学前户籍地。',
+    audience: '应届毕业生（含结业生）。升学、出国、入伍按相应流程办理。',
+    steps: [
+      { title: '毕业去向登记', time: '毕业当年（如 6 月 20-26 日）', channel: '关注“国家大学生就业服务平台”公众号 → 点击“去向登记”' },
+      { title: '核对并确认信息', time: '登记时', channel: '首次登录核对基本信息，无误则进入系统并提交去向确认' },
+      { title: '确认毕业去向与档案转递单位', time: '登记时', channel: '去向登记确认 → 提交' },
+      { title: '档案转递', time: '毕业后', channel: '学校整理归档，通过机要通信或邮政特快专递转出' },
+      { title: '户口迁移', time: '毕业后', channel: '迁往就业创业地或迁回原籍（咨询户籍室 029-88738280）' }
+    ],
+    materials: [
+      { name: '毕业去向登记信息', note: '就业单位、档案转递单位等' },
+      { name: '户口迁移材料', note: '就业证明（劳动合同/录用通知）、毕业证、户口迁移申请书等（迁往就业地时）' }
+    ],
+    places: [
+      { label: '线上入口', value: '国家大学生就业服务平台；学校就业网 https://eurasia.bysjy.com.cn/' },
+      { label: '咨询电话', value: '户籍室 029-88738280 · 档案咨询 029-88286728' }
+    ],
+    pitfalls: ['档案严禁个人自带和保管，否则人才中心不予接收', '去向登记须在规定时间内完成，逾期未确认视为信息无误', '档案邮寄信息有误须及时提交修改申请，并提前联系接收单位确认能接收'],
+    sources: [{ level: 'L1', name: '西安欧亚学院毕业生就业常识与档案转递指南', date: '2025' }],
+    faqs: ['档案寄到哪里？', '升学了还要去向登记吗？', '档案能自己带走吗？']
+  },
+  {
+    id: 'g_venue', title: '青年社区与社团场地申请', cat: 'club', level: 'L3', levelText: 'L3 UGC 经验',
+    askCount: 421, updatedAt: '2025-10-12',
+    conclusion: '学校设 8 个各具特色的青年社区，新生按专业特点和兴趣选择入住；学生活动场地申请需按学校社团/场地管理规定提前办理。',
+    audience: '在册学生社团及在校学生。',
+    steps: [
+      { title: '选择青年社区', time: '新生入学时', channel: '在线签署《住宿承诺》，按专业特点和兴趣选择入住' },
+      { title: '确定活动场地与时间', time: '活动前', channel: '按社团管理规定查询并确定场地' },
+      { title: '提交活动与场地申请', time: '活动前', channel: '提交活动方案、安全预案等材料' },
+      { title: '审批', time: '提交后', channel: '指导老师、社团管理部门、场地管理方逐级审批' }
+    ],
+    materials: [
+      { name: '活动方案', note: '含时间、地点、参与人数、流程' },
+      { name: '安全预案', note: '较大活动必填' },
+      { name: '相关审批材料', note: '按具体活动要求' }
+    ],
+    places: [
+      { label: '线上入口', value: '学校社团管理系统 / 青年社区服务平台' },
+      { label: '咨询', value: '学生发展处 · 青年社区' }
+    ],
+    pitfalls: ['教学楼教室由教务部门统一分配，社团无权直接审批', '热门场地建议提前沟通', '活动结束应按要求提交活动总结'],
+    sources: [
+      { level: 'L1', name: '《西安欧亚学院学生公寓管理规定》及青年社区相关制度', date: '2025' },
+      { level: 'L3', name: '社团干事经验整理（已审核）', date: '2025-10-12' }
+    ],
+    faqs: ['教室能借吗？', '审批要多久？', '活动取消了怎么办？']
+  }
+];
+
+const COURSES = [
+  {
+    id: 'c_math', name: '高等数学（上）', teacher: '陈老师', college: '数据科学学院', term: '2025 秋',
+    chapters: 6, docs: 24, points: ['洛必达法则', '极限存在性', '泰勒展开', '中值定理', '不定积分'],
+    hot: [
+      { q: '这题为什么不能用洛必达法则？', tag: '高频考点', page: '第 3.2 节课件 p.18–21' },
+      { q: '极限的等价无穷小替换在加减法中能用吗？', tag: '易错', page: '第 2.4 节课件 p.9' },
+      { q: '泰勒展开要展到几阶才够？', tag: '高频考点', page: '第 3.5 节课件 p.30' }
+    ]
+  },
+  {
+    id: 'c_ds', name: '数据结构', teacher: '刘老师', college: '数据科学学院', term: '2025 秋',
+    chapters: 8, docs: 31, points: ['时间复杂度', '红黑树', '图的遍历', '动态规划', '哈希冲突'],
+    hot: [
+      { q: '红黑树的插入调整为什么要分三种情况？', tag: '高频考点', page: '第 6 章课件 p.22–28' },
+      { q: 'BFS 和 DFS 的空间复杂度怎么比较？', tag: '易错', page: '第 7 章课件 p.5' }
+    ]
+  },
+  {
+    id: 'c_english', name: '大学英语（三）', teacher: 'Sarah 老师', college: '文化传媒学院', term: '2025 秋',
+    chapters: 5, docs: 18, points: ['长难句拆解', '学术写作', '听力精听', '翻译技巧'],
+    hot: [{ q: '作文开头怎么写才不套模板？', tag: '高频考点', page: 'Unit 3 写作指导 p.41' }]
+  },
+  {
+    id: 'c_linear', name: '线性代数', teacher: '赵老师', college: '数据科学学院', term: '2025 秋',
+    chapters: 5, docs: 21, points: ['矩阵秩', '特征值', '二次型', '线性相关性'],
+    hot: [{ q: '矩阵的秩和方程组解的关系怎么记？', tag: '高频考点', page: '第 4 章课件 p.12' }]
+  }
+];
+
+const MATH_ANSWER = {
+  point: '本题考查「洛必达法则的适用条件」与「极限存在性」。考点要求判断三个条件是否同时满足。',
+  thinking: '1）先确认是 0/0 还是 ∞/∞ 型；2）检查去心邻域内分子分母是否可导且分母导数不为 0；3）关键——求导后导数比的极限是否<b>存在</b>。本题求导后的式子在趋近点附近振荡不收敛，导数比的极限不存在，因此不满足第三条件。可以尝试夹逼定理、等价无穷小或泰勒展开重新处理。',
+  trap: '多数人只验证 0/0 型就套用洛必达，这是最高频的错误——三个条件缺一不可。',
+  extend: '变式：把分母换成 x³，导数比的极限是否存在？若存在，结果会如何变化？试着用泰勒展开验证你的结论。',
+  source: '《高等数学（上）》第三章 第 3.2 节课件 p.18–21', tag: '高频考点'
+};
+
+const HOT_FAQS = [
+  { id: 'f1', q: '家庭经济困难认定怎么申请？需要准备什么材料？', tag: '奖助学金', count: 1286, target: 'g_hardship' },
+  { id: 'f2', q: '请假怎么办理？离校几天需要分院审批？', tag: '日常事务', count: 2103, target: 'g_leave' },
+  { id: 'f3', q: '大二还能申请转专业吗？有什么限制？', tag: '学籍教务', count: 942, target: 'g_transfer' },
+  { id: 'f4', q: '宿舍公物坏了怎么报修？违规电器会被没收吗？', tag: '日常事务', count: 1580, target: 'g_repair' },
+  { id: 'f5', q: '毕业生档案转到哪里？能自己带走吗？', tag: '就业毕业', count: 736, target: 'g_agreement' }
+];
+
+const NOTICES = [
+  { id: 'n1', text: '家庭经济困难认定每学年一次，请关注青年社区通知', days: 0, level: 'warn', target: 'g_hardship' },
+  { id: 'n2', text: '转专业申请时间为每学期期末至下学期初', days: 0, level: 'brand', target: 'g_transfer' },
+  { id: 'n3', text: '毕业生请及时完成毕业去向登记与档案信息核对', days: 0, level: 'teal', target: 'g_agreement' }
+];
+
+const STATS = { docCount: 218, qaCount: 1526, resolveRate: '82%' };
+
+/* ================= 本地存储 ================= */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('kk_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kk_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ================= 路由 ================= */
+const TAB_VIEWS = ['index', 'chat', 'mine'];
+const STACK = [];
+let currentView = 'index';
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('v-' + id).classList.add('active');
+  document.getElementById('tabbar').classList.toggle('hide', !TAB_VIEWS.includes(id));
+  currentView = id;
+}
+function switchTab(t) {
+  STACK.length = 0;
+  document.querySelectorAll('.tab-item').forEach(el => el.classList.toggle('on', el.dataset.t === t));
+  showView(t);
+}
+function nav(id, param) {
+  STACK.push(currentView);
+  if (id === 'guide') renderGuideList(param || 'all');
+  if (id === 'detail') renderDetail(param);
+  if (id === 'course') renderCourse();
+  if (id === 'tickets') renderTickets();
+  showView(id);
+}
+function back() { const prev = STACK.pop() || 'index'; showView(prev); }
+
+/* ================= Toast / Modal ================= */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function showModal(title, html) {
+  document.getElementById('modal-t').textContent = title;
+  document.getElementById('modal-c').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').classList.remove('show');
+}
+function showAbout() {
+  showModal('关于课坑速查',
+    '<b>课坑速查</b> · 校园办事指南与课业答疑 AI 助手<br/><br/>' +
+    '把散在学长学姐脑中和文件堆里的办事经验、课件考点，沉淀为<b>三级知识库</b>（L1 官方权威库 / L2 课程专业库 / L3 UGC 沉淀库），用 AI 以「7 段式办事模板」「5 段式答疑模板」结构化作答。<br/><br/>' +
+    '· 事实类回答 100% 标注出处与时效<br/>· 找不到依据时宁可不答，一键转人工兜底<br/>· 人工答案审核后回流知识库，越用越准<br/><br/>当前为 <b>Web 演示版</b>，正式版为微信小程序。');
+}
+function showPolicy() {
+  showModal('用户协议与隐私说明',
+    '1. 本产品回答仅依据校本知识库生成，仅供参考，与最新官方通知冲突时以官方通知为准。<br/><br/>' +
+    '2. 课业答疑遵守学术诚信边界：不代写作业、不代考试、不直接给可提交的完整答案。<br/><br/>' +
+    '3. 演示版所有数据仅存储在你的浏览器本地，不会上传服务器；正式版将遵循最小必要原则收集信息。');
+}
+
+/* ================= 首页渲染 ================= */
+function renderIndex() {
+  document.getElementById('notice-bar').innerHTML = NOTICES.map(n =>
+    `<div class="notice-item notice-${n.level} tap" onclick="nav('detail','${n.target}')">
+      <span class="notice-dot"></span><span>${n.text}</span><span class="notice-days">剩 ${n.days} 天</span>
+    </div>`).join('');
+  document.getElementById('cat-grid').innerHTML = CATEGORIES.map(c =>
+    `<div class="cat-item tap" onclick="onCat('${c.id}')">
+      <div class="cat-ico">${c.icon}</div><div class="cat-name">${c.name}</div><div class="cat-desc">${c.desc}</div>
+    </div>`).join('');
+  document.getElementById('hot-list').innerHTML = HOT_FAQS.map((f, i) =>
+    `<div class="hot-item tap" onclick="nav('detail','${f.target}')">
+      <div class="hot-rank rank-${i}">${i + 1}</div>
+      <div class="flex1">
+        <div class="hot-q ellipsis-2">${f.q}</div>
+        <div class="hot-meta"><span class="tag tag-grey">${f.tag}</span><span class="hot-count">${f.count} 人问过</span></div>
+      </div>
+      <span class="hot-arrow">›</span>
+    </div>`).join('');
+  document.getElementById('stat-bar').innerHTML =
+    `<div class="stat-cell"><span class="stat-num">${STATS.docCount}</span><span class="stat-label">份知识文档</span></div>
+     <div class="stat-split"></div>
+     <div class="stat-cell"><span class="stat-num">${STATS.qaCount}</span><span class="stat-label">条问答沉淀</span></div>
+     <div class="stat-split"></div>
+     <div class="stat-cell"><span class="stat-num">${STATS.resolveRate}</span><span class="stat-label">自动解决率</span></div>`;
+}
+function onCat(id) {
+  if (id === 'course') { nav('course'); return; }
+  nav('guide', id);
+}
+
+/* 搜索 */
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) { toast('说说你想问什么'); return; }
+  if (isStudyQ(q)) { nav('course'); return; }
+  const list = searchGuides(q);
+  if (list.length) {
+    document.getElementById('result-q').textContent = '「' + q + '」';
+    document.getElementById('result-s').textContent = '为你找到 ' + list.length + ' 条相关指南';
+    document.getElementById('result-list').innerHTML = list.map(g =>
+      `<div class="result-item tap" onclick="closeResult();nav('detail','${g.id}')">
+        <div class="result-item-head"><span class="result-item-title flex1">${g.title}</span>
+          <span class="tag ${g.level === 'L1' ? 'tag-ok' : g.level === 'L2' ? 'tag-purple' : 'tag-warn'}">${g.levelText}</span></div>
+        <div class="result-item-desc ellipsis-2">${g.conclusion}</div>
+        <div class="result-item-meta">${g.askCount} 人问过 · 更新于 ${g.updatedAt}</div>
+      </div>`).join('');
+    document.getElementById('result-mask').style.display = 'flex';
+  } else {
+    goChatWith(q);
+  }
+  document.getElementById('search-input').value = '';
+}
+function closeResult(e) {
+  if (e && e.target !== document.getElementById('result-mask')) return;
+  document.getElementById('result-mask').style.display = 'none';
+}
+function fallbackToAI() {
+  const q = document.getElementById('result-q').textContent.replace(/[「」]/g, '');
+  closeResult(); goChatWith(q);
+}
+
+/* ================= 指南列表 ================= */
+let guideCat = 'all';
+function renderGuideList(cat) {
+  guideCat = cat;
+  const chips = [{ id: 'all', name: '全部' }].concat(CATEGORIES.filter(c => c.id !== 'course'));
+  document.getElementById('cat-chips').innerHTML = chips.map(c =>
+    `<div class="cat-chip ${guideCat === c.id ? 'on' : ''}" onclick="renderGuideList('${c.id}')">${c.name}</div>`).join('');
+  const list = guideCat === 'all' ? GUIDES : GUIDES.filter(g => g.cat === guideCat);
+  document.getElementById('guide-list').innerHTML = list.length ? list.map(g =>
+    `<div class="g-item tap" onclick="nav('detail','${g.id}')">
+      <div class="g-head"><span class="g-title">${g.title}</span>
+        <span class="tag ${g.level === 'L1' ? 'tag-ok' : g.level === 'L2' ? 'tag-purple' : 'tag-warn'}">${g.levelText}</span></div>
+      <div class="g-desc">${g.conclusion}</div>
+      <div class="g-meta"><span>${g.askCount} 人问过</span>·<span>更新于 ${g.updatedAt}</span></div>
+    </div>`).join('') : '<div class="empty2"><span class="empty-ico">📭</span><span class="empty-t">该分类内容整理中</span></div>';
+}
+
+/* ================= 详情页 ================= */
+let curGuide = null, matChecked = [], curFav = false;
+function renderDetail(id) {
+  curGuide = GUIDES.find(g => g.id === id) || GUIDES[0];
+  matChecked = curGuide.materials.map(() => false);
+  curFav = LS.get('favs', []).includes(curGuide.id);
+  renderDetailBody();
+}
+function renderDetailBody() {
+  const g = curGuide;
+  const cat = CATEGORIES.find(c => c.id === g.cat);
+  const checkedCount = matChecked.filter(Boolean).length;
+  const pct = Math.round(checkedCount / g.materials.length * 100);
+  document.getElementById('detail-body').innerHTML = `
+    <div class="d-head">
+      <div class="d-tags">
+        <span class="tag ${g.level === 'L1' ? 'tag-ok' : g.level === 'L2' ? 'tag-purple' : 'tag-warn'}">${g.levelText}</span>
+        <span class="tag tag-grey">${cat ? cat.name : ''}</span>
+        <span class="tag tag-grey">${g.askCount} 人问过</span>
+      </div>
+      <div class="d-title">${g.title}</div>
+      <div class="d-meta">本答案更新于 ${g.updatedAt} · 来源见文末</div>
+    </div>
+    <div class="d-body">
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">1</span><span class="d-sec-t">一句话结论</span></div>
+        <div class="d-conclusion">${g.conclusion}</div>
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">2</span><span class="d-sec-t">适用对象 / 前置条件</span></div>
+        <div class="d-para">${g.audience}</div>
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">3</span><span class="d-sec-t">分步骤流程</span></div>
+        <div class="timeline">${g.steps.map((s, i) => `
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot ${i === 0 ? 'tl-dot-on' : ''}">${i + 1}</div>${i < g.steps.length - 1 ? '<div class="tl-line"></div>' : ''}</div>
+            <div class="tl-body"><div class="tl-title">${s.title}</div><span class="tl-time">${s.time}</span><div class="tl-channel">${s.channel}</div></div>
+          </div>`).join('')}</div>
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">4</span><span class="d-sec-t">所需材料清单</span><span class="d-sec-right">${checkedCount}/${g.materials.length} 已备齐</span></div>
+        <div class="progress-wrap"><div class="progress" style="width:${pct}%"></div></div>
+        ${g.materials.map((m, i) => `
+          <div class="mat-item tap" onclick="toggleMat(${i})">
+            <div class="checkbox ${matChecked[i] ? 'checked' : ''}">${matChecked[i] ? '✓' : ''}</div>
+            <div class="flex1"><div class="mat-name ${matChecked[i] ? 'mat-done' : ''}">${m.name}</div><div class="mat-note">${m.note}</div></div>
+          </div>`).join('')}
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">5</span><span class="d-sec-t">办理地点 / 联系人</span></div>
+        ${g.places.map(p => `<div class="place-item"><span class="place-k">${p.label}</span><span class="place-v">${p.value}</span></div>`).join('')}
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">6</span><span class="d-sec-t">常见坑提醒</span></div>
+        ${g.pitfalls.map((p, i) => `<div class="pit2"><span class="pit-n">${i + 1}</span><span>${p}</span></div>`).join('')}
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-num">7</span><span class="d-sec-t">来源与时效</span></div>
+        ${g.sources.map(s => `
+          <div class="src2"><span class="src-pill ${s.level}">${s.level}</span>
+            <div class="flex1"><div class="src2-name">${s.name}</div><div class="src2-date">发布日期 ${s.date}</div></div></div>`).join('')}
+        <div class="expire-tip">本答案更新于 ${g.updatedAt}，若与最新通知冲突，以最新通知为准。</div>
+      </div>
+      <div class="d-sec">
+        <div class="d-sec-h"><span class="d-sec-t">相关问题</span></div>
+        ${g.faqs.map(f => `<div class="faq2 tap" onclick="askAIAboutGuide()">${f}</div>`).join('')}
+      </div>
+      <div class="d-tail">以上内容由「课坑速查」基于 L1 官方文档结构化生成，未在资料中找到依据的部分不做推测填充。</div>
+    </div>`;
+  const fb = document.getElementById('fav-btn');
+  fb.innerHTML = `<span class="bar-ico-s">${curFav ? '★' : '☆'}</span><span>${curFav ? '已收藏' : '收藏'}</span>`;
+}
+function toggleMat(i) { matChecked[i] = !matChecked[i]; renderDetailBody(); }
+function toggleFav() {
+  let favs = LS.get('favs', []);
+  if (curFav) { favs = favs.filter(x => x !== curGuide.id); curFav = false; }
+  else { favs.push(curGuide.id); curFav = true; toast('已加入收藏'); }
+  LS.set('favs', favs);
+  const fb = document.getElementById('fav-btn');
+  fb.innerHTML = `<span class="bar-ico-s">${curFav ? '★' : '☆'}</span><span>${curFav ? '已收藏' : '收藏'}</span>`;
+}
+function askAIAboutGuide() { goChatWith('我想了解「' + curGuide.title + '」的具体流程'); }
+
+/* ================= 课业答疑 ================= */
+let courseIdx = 0;
+function renderCourse() {
+  document.getElementById('course-tabs').innerHTML = COURSES.map((c, i) =>
+    `<div class="ctab ${courseIdx === i ? 'ctab-on' : ''}" onclick="courseIdx=${i};renderCourse()"><span class="ctab-n">${c.name}</span><span class="ctab-t">${c.teacher}</span></div>`).join('');
+  const c = COURSES[courseIdx];
+  const wrongs = LS.get('wrongs', [
+    { id: 'w1', course: '高等数学（上）', q: '这题为什么不能用洛必达法则？', time: '2025-12-01', done: false },
+    { id: 'w2', course: '数据结构', q: 'BFS 和 DFS 的空间复杂度怎么比较？', time: '2025-11-28', done: false }
+  ]);
+  document.getElementById('course-body').innerHTML = `
+    <div style="padding:12px 16px 0;">
+      <div class="card">
+        <div style="display:flex;align-items:center;">
+          <div class="flex1"><div style="font-size:16px;font-weight:800;">${c.name}</div>
+            <div style="font-size:11px;color:var(--ink-3);margin-top:2px;">${c.college} · ${c.term} · ${c.teacher}</div></div>
+          <span class="c-badge">已入库</span>
+        </div>
+        <div class="c-stats">
+          <div class="c-stat"><span class="c-num">${c.chapters}</span><span class="c-label">章课件</span></div>
+          <div class="c-stat"><span class="c-num">${c.docs}</span><span class="c-label">份资料</span></div>
+          <div class="c-stat"><span class="c-num">${c.points.length}</span><span class="c-label">个考点</span></div>
+          <div class="c-stat"><span class="c-num">${c.hot.length}</span><span class="c-label">热门问题</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-title"><span class="t">本课考点</span><span class="more">教师标注 · 点击让 AI 讲思路</span></div>
+    <div class="points">${c.points.map(p => `<div class="point tap" onclick="goChatWith('讲讲「${p}」这个考点的思路')">${p}</div>`).join('')}</div>
+    <div class="sec-title"><span class="t">同学常卡在这</span><span class="more">按提问量排序</span></div>
+    <div class="hot-box">${c.hot.map(h => `
+      <div class="hot-item2 tap" onclick="goChatWith('${h.q.replace(/'/g, '')}')">
+        <div class="hot-top"><span class="tag ${h.tag === '高频考点' ? 'tag-purple' : 'tag-warn'}">${h.tag}</span><span class="hot-page">${h.page}</span></div>
+        <div class="hot-q2">${h.q}</div><div class="hot-go">让 AI 讲讲思路 ›</div>
+      </div>`).join('')}</div>
+    <div class="sec-title"><span class="t">我的错题本</span><span class="more">${wrongs.filter(w => !w.done).length} 题待复习</span></div>
+    <div class="hot-box">${wrongs.map(w => `
+      <div class="wrong-item tap" onclick="goChatWith('${w.q.replace(/'/g, '')}')">
+        <div class="flex1"><span class="wrong-sub">${w.course}</span>
+          <div class="wrong-q ellipsis">${w.q}</div><span class="wrong-time">加入于 ${w.time}</span></div>
+        <span class="wrong-status ${w.done ? 'ws-done' : ''}">${w.done ? '已掌握' : '待复习'}</span>
+      </div>`).join('')}</div>
+    <div class="integrity2">
+      <span class="it-t">学术诚信边界</span>
+      <span class="it-c">不代写作业、不代考试、不直接给可提交的完整答案。点击「我要完整解析」会留痕，教师端可查看班级卡点分布。</span>
+    </div>
+    <div class="bottom-space" style="height:64px"></div>`;
+}
+
+/* ================= AI 对话 ================= */
+const messages = [];
+let msgId = 0, pendingQ = '', chatting = false;
+
+function isStudyQ(q) {
+  const studyWords = ['高数', '数学', '洛必达', '极限', '泰勒', '积分', '数据结构', '红黑树', '复杂度', '英语', '作文', '听力', '线代', '线性代数', '矩阵', '特征值', '考点', '课件', '作业', '题目', '错题'];
+  return studyWords.some(w => q.includes(w));
+}
+function searchGuides(q) {
+  const words = q.replace(/[?？!！。,\s]/g, '').split('').filter((_, i, a) => a.length < 8 ? true : i % 1 === 0);
+  // 关键词匹配：标题 > 结论 > 材料/坑点
+  const kws = extractKw(q);
+  return GUIDES.map(g => {
+    let score = 0;
+    kws.forEach(k => {
+      if (g.title.includes(k)) score += 5;
+      if (g.conclusion.includes(k)) score += 2;
+      if (g.audience.includes(k)) score += 1;
+      if (g.pitfalls.join('').includes(k)) score += 1;
+      if (g.materials.map(m => m.name + m.note).join('').includes(k)) score += 1;
+    });
+    return { g, score };
+  }).filter(x => x.score >= 5).sort((a, b) => b.score - a.score).map(x => x.g);
+}
+function extractKw(q) {
+  const dict = ['困难认定', '认定', '助学金', '奖学金', '资助', '转专业', '专业', '请假', '销假', '离校', '病假', '事假', '报修', '宿舍', '公寓', '违规电器', '入住', '档案', '去向登记', '毕业', '户口', '就业', '三方', '场地', '社团', '青年社区', '活动'];
+  return dict.filter(w => q.includes(w));
+}
+
+function buildGuideReply(q, guide) {
+  return {
+    mode: 'direct', level: guide.level, levelText: guide.levelText, confidenceText: '',
+    title: guide.title, conclusion: guide.conclusion,
+    steps: guide.steps.slice(0, 3).map(s => s.title + '（' + s.time + '）'),
+    totalSteps: guide.steps.length,
+    blocks: [], materialNames: guide.materials.map(m => m.name),
+    pitfalls: guide.pitfalls.slice(0, 2), places: guide.places.slice(0, 2),
+    integrityTip: '', sources: guide.sources, updatedAt: guide.updatedAt, guideId: guide.id
+  };
+}
+function buildStudyReply(q) {
+  return {
+    mode: 'direct', level: 'L2', levelText: 'L2 课程库', confidenceText: '',
+    title: '课业答疑 · 高等数学（上）', conclusion: '',
+    steps: [], totalSteps: 0, blocks: [
+      { label: '考点定位', text: MATH_ANSWER.point },
+      { label: '思路引导', text: MATH_ANSWER.thinking },
+      { label: '常见坑', text: MATH_ANSWER.trap },
+      { label: '拓展变式', text: MATH_ANSWER.extend }
+    ],
+    materialNames: [], pitfalls: [], places: [],
+    integrityTip: '学术诚信提醒：以上为思路引导，不含可直接提交的完整答案。',
+    sources: [{ level: 'L2', name: MATH_ANSWER.source, date: '2025 秋' }], updatedAt: '2025-12-05', guideId: ''
+  };
+}
+function buildLowReply(q) {
+  return {
+    mode: 'low', level: '', levelText: '', confidenceText: '',
+    title: '这个问题我暂时没有找到可靠依据', conclusion:
+      '校本知识库中暂未收录与「' + q + '」直接相关的资料。为了不误导你，我不做推测——已为你转接人工兜底，答疑人会在工作时段 2 小时内响应。',
+    steps: [], totalSteps: 0, blocks: [], materialNames: [], pitfalls: [],
+    places: [{ label: '处理进度', value: '已创建工单，进入兜底人队列' }, { label: '预计响应', value: '工作时段 2 小时内' }],
+    integrityTip: '', sources: [], updatedAt: '', guideId: ''
+  };
+}
+
+function goChatWith(q) {
+  switchTab('chat');
+  if (q) { pendingQ = q; setTimeout(sendChat, 250); }
+}
+function onChatInput(v) {
+  document.getElementById('send-btn').classList.toggle('send-on', !!v.trim());
+}
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  let q = (pendingQ || input.value).trim();
+  if (!q || chatting) return;
+  pendingQ = ''; input.value = ''; onChatInput('');
+  chatting = true;
+
+  messages.push({ id: ++msgId, type: 'user', text: q });
+  renderMessages();
+  saveHistory(q);
+
+  // 检索动画
+  const typing = document.createElement('div');
+  typing.className = 'msg-row msg-ai';
+  typing.innerHTML = '<div class="avatar avatar-ai">课</div><div class="typing"><div class="dot"></div><div class="dot dot-2"></div><div class="dot dot-3"></div><span class="typing-text">正在检索三级知识库…</span></div>';
+  document.getElementById('msg-list').appendChild(typing);
+  scrollBottom();
+
+  setTimeout(() => {
+    typing.remove();
+    let reply;
+    if (isStudyQ(q)) reply = buildStudyReply(q);
+    else {
+      const hits = searchGuides(q);
+      reply = hits.length ? buildGuideReply(q, hits[0]) : buildLowReply(q);
+    }
+    if (reply.mode === 'low') createTicket(q);
+    messages.push({ id: ++msgId, type: 'ai', reply });
+    renderMessages();
+    renderChips(reply);
+    chatting = false;
+  }, 1100);
+}
+function renderMessages() {
+  const el = document.getElementById('msg-list');
+  el.innerHTML = messages.map(m => {
+    if (m.type === 'user') return `<div class="msg-row msg-user"><div class="bubble-user">${esc(m.text)}</div><div class="avatar avatar-user">我</div></div>`;
+    const r = m.reply;
+    const confHtml = r.mode !== 'direct' ? `
+      <div class="conf conf-${r.mode}"><span>${r.mode === 'caution' ? '⚠' : '⛔'}</span>
+        <span>${r.mode === 'low' ? '低置信 / 个案 · 已转人工，不做推测' : '中置信回答 · 建议向学院最终确认'}</span></div>` : '';
+    return `<div class="msg-row msg-ai"><div class="avatar avatar-ai">课</div>
+      <div class="ai-wrap">${confHtml}
+        <div class="card-ai ${confHtml ? 'with-conf' : ''}">
+          <div class="card-head">
+            ${r.levelText ? `<span class="tag ${r.level === 'L1' ? 'tag-ok' : r.level === 'L2' ? 'tag-purple' : 'tag-warn'}">${r.levelText}</span>` : ''}
+            <span class="card-title">${esc(r.title)}</span>
+          </div>
+          ${r.conclusion ? `<div class="block"><div class="block-label">结论</div><div class="block-text">${esc(r.conclusion)}</div></div>` : ''}
+          ${r.steps.length ? `<div class="block"><div class="block-label">怎么办</div>
+            ${r.steps.map((s, i) => `<div class="step-line"><span class="step-idx">${i + 1}</span><span class="step-txt">${esc(s)}</span></div>`).join('')}
+            ${r.totalSteps > r.steps.length ? `<div class="step-more" onclick="nav('detail','${r.guideId}')">共 ${r.totalSteps} 个步骤，查看完整指南 ›</div>` : ''}</div>` : ''}
+          ${r.blocks.length ? `<div class="block">${r.blocks.map(b => `<div class="sub-block"><div class="sub-label">${b.label}</div><div class="sub-text">${b.text}</div></div>`).join('')}</div>` : ''}
+          ${r.materialNames.length ? `<div class="block"><div class="block-label">材料清单</div><div class="chip-wrap">${r.materialNames.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>` : ''}
+          ${r.pitfalls.length ? `<div class="block"><div class="block-label">常见坑</div>${r.pitfalls.map(p => `<div class="pit-item"><span class="pit-dot">!</span><span class="pit-text">${esc(p)}</span></div>`).join('')}</div>` : ''}
+          ${r.places.length ? `<div class="block">${r.places.map(p => `<div class="place-row"><span class="place-label">${p.label}</span><span class="place-value">${esc(p.value)}</span></div>`).join('')}</div>` : ''}
+          ${r.integrityTip ? `<div class="integrity">${esc(r.integrityTip)}</div>` : ''}
+          ${r.sources.length ? `<div class="src-box"><div class="src-head">来源与时效</div>
+            ${r.sources.map(s => `<div class="src-line"><span class="src-pill ${s.level}">${s.level}</span><span class="src-name">${esc(s.name)}</span></div>`).join('')}
+            <div class="src-time">本答案更新于 ${r.updatedAt}</div></div>` : ''}
+          <div class="card-actions">
+            ${r.guideId ? `<div class="act act-line tap" onclick="nav('detail','${r.guideId}')">完整指南</div>` : ''}
+            <div class="act tap" onclick="toast('感谢反馈！你的评价会帮助答案变得更好')">👍 有用</div>
+            <div class="act tap" onclick="transferHuman()">💬 转人工</div>
+          </div>
+        </div>
+      </div></div>`;
+  }).join('');
+  scrollBottom();
+}
+function renderChips(reply) {
+  const chips = reply.guideId
+    ? reply.steps.length ? ['材料可以代交吗？', '线上能办理吗？', '错过时间怎么办？'] : []
+    : isStudyQ(reply.title) || reply.level === 'L2' ? ['泰勒展开要展到几阶才够？', '等价无穷小替换在加减法中能用吗？'] : [];
+  const el = document.getElementById('chips');
+  if (!chips.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = '<div class="chips-title">你可能还想问</div>' + chips.map(c => `<span class="chip-item tap" onclick="goChatWith('${c}')">${c}</span>`).join('');
+}
+function scrollBottom() {
+  const s = document.getElementById('msg-scroll');
+  requestAnimationFrame(() => { s.scrollTop = s.scrollHeight; });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+/* 转人工 */
+function transferHuman(from) {
+  const q = from === 'fromNav' ? '人工咨询（对话页转人工）' : (messages.filter(m => m.type === 'user').slice(-1)[0] || { text: '人工咨询' }).text;
+  createTicket(q);
+  toast('已转人工 · 工单已创建，可在「我的-我的工单」查看');
+}
+function createTicket(q) {
+  const tickets = LS.get('tickets', [
+    { id: 'T-20251102', q: '休学需要哪些材料？会影响奖学金评定吗？', status: 'resolved', statusText: '已解决', college: '数据科学学院', owner: '李学姐（答疑官）', createdAt: '2025-11-02 14:20', updatedAt: '2025-11-02 16:05', answer: '休学需提交申请表、医院诊断证明（因病）或相关证明材料，经分院与学工系统审批。休学期间奖学金评定暂停，复学后正常参与。', source: '《学籍管理规定》第 4 章 · 已回流 L3 知识库' }
+  ]);
+  const now = new Date();
+  const ts = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  tickets.unshift({ id: 'T-' + Date.now().toString().slice(-8), q, status: 'pending', statusText: '进行中', college: '数据科学学院', owner: '', createdAt: ts, updatedAt: ts, answer: '', source: '' });
+  LS.set('tickets', tickets);
+}
+/* 提问历史 */
+function saveHistory(q) {
+  const h = LS.get('history', []);
+  const type = isStudyQ(q) ? '课业答疑' : '办事咨询';
+  const now = new Date();
+  h.unshift({ id: Date.now(), type, q, time: (now.getMonth() + 1) + '-' + now.getDate() + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') });
+  LS.set('history', h.slice(0, 20));
+  renderHistory();
+}
+function renderHistory() {
+  const h = LS.get('history', []);
+  document.getElementById('hist-box').innerHTML = h.length ? h.slice(0, 4).map(x =>
+    `<div class="hist-item tap" onclick="goChatWith('${esc(x.q).replace(/'/g, '')}')">
+      <div class="hist-top"><span class="tag ${x.type === '课业答疑' ? 'tag-purple' : 'tag-brand'}">${x.type}</span><span class="hist-time">${x.time}</span></div>
+      <div class="hist-q ellipsis-2">${esc(x.q)}</div>
+    </div>`).join('') : '<div class="hist-empty">还没有提问记录，去首页搜一个试试</div>';
+}
+
+/* ================= 工单 ================= */
+let ticketFilter = 'all';
+function ticketTab(k) {
+  ticketFilter = k;
+  document.querySelectorAll('#ticket-tabs .tab2').forEach(el => el.classList.toggle('on', el.dataset.k === k));
+  renderTickets();
+}
+function renderTickets() {
+  const all = LS.get('tickets', []);
+  const list = ticketFilter === 'all' ? all : all.filter(t => t.status === ticketFilter);
+  document.getElementById('ticket-list').innerHTML = list.length ? list.map(t => `
+    <div class="t-card">
+      <div class="t-head"><span class="t-id">${t.id}</span><span class="tag ${t.status === 'resolved' ? 'tag-ok' : 'tag-warn'}">${t.statusText}</span></div>
+      <div class="t-q">${esc(t.q)}</div>
+      <div class="t-meta">${t.college} · ${t.owner ? '答疑人 ' + t.owner : '等待分配答疑人'} · ${t.createdAt}</div>
+      ${t.status === 'resolved' ? `
+        <div class="t-answer"><div class="ta-label">答疑回复</div><div class="ta-text">${esc(t.answer)}</div><div class="ta-src">依据：${esc(t.source)}</div></div>
+        <div class="t-foot"><span class="t-update">更新于 ${t.updatedAt}</span><div class="t-btn tap" onclick="toast('感谢反馈，答案已标记有用')">答案有用</div></div>` : `
+        <div class="t-wait">
+          <div class="tw-line"><span class="tw-k">处理进度</span><span>已进入兜底人队列，请稍候</span></div>
+          <div class="tw-line"><span class="tw-k">预计响应</span><span>工作时段 2 小时内</span></div>
+        </div>
+        <div class="t-foot"><span class="t-update">创建于 ${t.createdAt}</span><div class="t-btn t-btn-ghost tap" onclick="toast('已为你催了一下，请耐心等待')">催一下</div></div>`}
+    </div>`).join('') + '<div class="tail2">人工回答经运营审核后入库，同类问题下次可直接自动回答。</div>' :
+    '<div class="empty2"><span class="empty-ico">🎫</span><span class="empty-t">暂无工单</span><span class="empty-s">当 AI 找不到依据时，可以在对话页转人工</span></div>';
+}
+
+/* ================= 番茄钟 ================= */
+const MODES = [
+  { key: 'pomodoro', name: '番茄专注', min: 25 },
+  { key: 'deep', name: '深度学习', min: 45 },
+  { key: 'rest', name: '课间小憩', min: 5 }
+];
+let timerMode = 'pomodoro', remain = 25 * 60, running = false, timerHandle = null, timerPanel = 'timer';
+function renderModes() {
+  document.getElementById('modes').innerHTML = MODES.map(m =>
+    `<div class="mode ${timerMode === m.key ? 'mode-on' : ''}" onclick="setMode('${m.key}')">
+      <span class="mode-name">${m.name}</span><span class="mode-time">${m.min} 分钟</span></div>`).join('');
+}
+function setMode(k) {
+  if (running) { toast('专注中，不能切换模式'); return; }
+  timerMode = k;
+  remain = MODES.find(m => m.key === k).min * 60;
+  renderModes(); renderTime();
+}
+function renderTime() {
+  const m = Math.floor(remain / 60), s = remain % 60;
+  document.getElementById('time-text').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  document.getElementById('timer-title').textContent = running ? '专注中' : '番茄钟';
+}
+function timerToggle() {
+  running = !running;
+  document.getElementById('ctl-main').textContent = running ? '暂停' : '开始';
+  if (running) {
+    timerHandle = setInterval(() => {
+      remain--;
+      if (remain <= 0) {
+        clearInterval(timerHandle); running = false; remain = 0;
+        const st = LS.get('pomoStats', { today: 0, minutes: 0 });
+        st.today++; st.minutes += MODES.find(m => m.key === timerMode).min;
+        LS.set('pomoStats', st);
+        toast('专注完成 +1 🍅');
+        remain = MODES.find(m => m.key === timerMode).min * 60;
+        renderStats();
+      }
+      renderTime();
+    }, 1000);
+  } else clearInterval(timerHandle);
+  renderTime();
+}
+function timerReset() { if (running) return; remain = MODES.find(m => m.key === timerMode).min * 60; renderTime(); }
+function timerSkip() {
+  if (running) { clearInterval(timerHandle); running = false; }
+  remain = MODES.find(m => m.key === timerMode).min * 60;
+  document.getElementById('ctl-main').textContent = '开始';
+  renderTime();
+}
+function renderStats() {
+  const st = LS.get('pomoStats', { today: 0, minutes: 0 });
+  const goal = 8;
+  document.getElementById('timer-stats').innerHTML =
+    `<div class="tstat"><span class="stat-n2">${st.today}</span><span class="stat-l2">今日番茄</span></div>
+     <div class="stats-split"></div>
+     <div class="tstat"><span class="stat-n2">${st.minutes}</span><span class="stat-l2">专注分钟</span></div>
+     <div class="stats-split"></div>
+     <div class="tstat"><span class="stat-n2">${st.today >= goal ? goal : st.today}</span><span class="stat-l2">距目标 ${goal}</span></div>`;
+  document.getElementById('goal-bar').style.width = Math.min(100, st.today / goal * 100) + '%';
+}
+function timerSeg(k) {
+  timerPanel = k;
+  document.querySelectorAll('#timer-seg .seg-i').forEach(el => el.classList.toggle('seg-on', el.dataset.k === k));
+  document.getElementById('timer-panel').style.display = k === 'timer' ? 'block' : 'none';
+  document.getElementById('todo-panel').style.display = k === 'todo' ? 'block' : 'none';
+}
+let todos = null;
+function renderTodos() {
+  if (!todos) todos = LS.get('todos', [{ t: '复习高数第 3 章 · 洛必达法则', done: false, pomo: '1/2' }]);
+  document.getElementById('todo-list').innerHTML = todos.map((td, i) => `
+    <div class="wrong-item" style="cursor:default;">
+      <div class="checkbox ${td.done ? 'checked' : ''}" style="cursor:pointer;" onclick="todos[${i}].done=!todos[${i}].done;LS.set('todos',todos);renderTodos()">${td.done ? '✓' : ''}</div>
+      <div class="flex1"><div class="wrong-q ${td.done ? 'mat-done' : ''}" style="text-decoration:${td.done ? 'line-through' : 'none'};color:${td.done ? 'var(--ink-3)' : 'var(--ink)'};">${esc(td.t)}</div>
+      <span class="wrong-time">番茄 ${td.pomo}</span></div>
+      <div class="tap" style="color:var(--brand-2);font-size:12px;" onclick="toast('已选定当前任务，去专注计时吧')">设为当前</div>
+    </div>`).join('');
+}
+function addTodo() {
+  const inp = document.getElementById('todo-input');
+  const v = inp.value.trim();
+  if (!v) return;
+  todos.unshift({ t: v, done: false, pomo: '0/1' });
+  LS.set('todos', todos);
+  inp.value = ''; renderTodos();
+}
+
+/* ================= 初始化 ================= */
+renderIndex();
+renderHistory();
+renderModes(); renderTime(); renderStats(); renderTodos();
+switchTab('index');
+document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+document.getElementById('v-splash').classList.add('active');
+document.getElementById('tabbar').classList.add('hide');
+setTimeout(() => {
+  document.getElementById('v-splash').classList.remove('active');
+  switchTab('index');
+}, 1500);
+</script>
+</body>
+</html>
