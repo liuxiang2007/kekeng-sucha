@@ -49,7 +49,7 @@
       height: 92vh;
     }
   }
-  .view { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .view { position: relative; flex: 1; min-height: 0; display: none; flex-direction: column; overflow: hidden; }
   .view.active { display: flex; }
   .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
   .scroll::-webkit-scrollbar { display: none; }
